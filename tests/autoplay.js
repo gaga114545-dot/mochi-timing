@@ -66,5 +66,11 @@ assert.equal(at(c => c.end - .01)[0].kind, 'fail'); assert.equal(at(c => c.end +
 for (let i = 0; i < 3000; i++) { const g = Rule.create(rng(i)); let l = -9; while (!g.s.end) { const c = g.s.cyc; if (c.hold) { assert.ok(c.t >= 10 && c.t <= 22 && c.idx - l > 1); l = c.idx; } g.tap(c.enter - .24); g.advance(c.end); } assert.equal(g.s.holds, 3); assert.equal(g.s.end, '完走'); assert.ok(g.s.endAt < 30.5); }
 // 異名は14種すべてに到達できる
 { const r = rng(9), seen = {}; const ps = P.map(x => x[1]).concat(() => []); for (let i = 0; i < 40000; i++) seen[Rule.result(play(ps[i % ps.length], r)).name] = 1; assert.equal(Object.keys(seen).length, 14); assert.equal(Rule.NAMES.length, 14); }
-console.log('境目・救済・ためる・終わり方・異名14種：○');
+// 自己ベストとの差・シェア文・糸の記号
+{ const base = { total: 34.2, hits: 25, justs: 3, fails: 1, skips: 0, holdFails: 0, off: .018, rescued: true, thread: false, end: '完走' }, R = (o, b) => Rule.result({ ...base, ...o }, b);
+  assert.equal(R({}, 0).diff, ''); assert.ok(R({}, 0).isBest); assert.equal(R({}, 30.1).diff, '自己ベスト +4.1m'); assert.equal(R({}, 36).diff, '自己ベストまで 1.8m'); assert.ok(!R({}, 36).isBest);
+  assert.equal(R({}, 34.2).diff, '自己ベストと同じ'); assert.ok(!R({ total: 0, hits: 0 }, 0).isBest);
+  assert.equal(R({ off: .06 }, 0).share, '餅つきタイミング：34.2m【糸1本で命を繋いだ】あと0.06秒早ければ（30秒） #餅つきタイミング');
+  assert.equal(R({}, 0).thread, 'saved'); assert.equal(R({ rescued: false, thread: true }, 0).thread, 'cut'); assert.equal(R({ rescued: false }, 0).thread, ''); }
+console.log('境目・救済・ためる・終わり方・異名14種・自己ベスト・シェア文：○');
 if (!ok) { console.log('仕様書の中央値から1mを超えてずれています'); process.exit(1); }
