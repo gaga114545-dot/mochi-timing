@@ -72,5 +72,8 @@ for (let i = 0; i < 3000; i++) { const g = Rule.create(rng(i)); let l = -9; whil
   assert.equal(R({}, 34.2).diff, '自己ベストと同じ'); assert.ok(!R({ total: 0, hits: 0 }, 0).isBest);
   assert.equal(R({ off: .06 }, 0).share, '餅つきタイミング：34.2m【糸1本で命を繋いだ】あと0.06秒早ければ（30秒） #餅つきタイミング');
   assert.equal(R({}, 0).thread, 'saved'); assert.equal(R({ rescued: false, thread: true }, 0).thread, 'cut'); assert.equal(R({ rescued: false }, 0).thread, ''); }
+// シェア文：1行で、Xの数え方（全角2・半角1、上限280）でURL（23）を足しても余裕がある
+{ const w = t => [...t].reduce((n, c) => n + (c.charCodeAt(0) < 0x1100 ? 1 : 2), 0); let max = 0;
+  for (const [n, ex] of Rule.NAMES) { const t = `餅つきタイミング：99.9m【${n}】${ex.length > 11 ? ex : 'あと0.10秒早ければ'}（30秒） #餅つきタイミング`; assert.ok(!/\n/.test(t)); max = Math.max(max, w(t) + 24); } assert.ok(max <= 200, 'シェア文が長すぎる ' + max); }
 console.log('境目・救済・ためる・終わり方・異名14種・自己ベスト・シェア文：○');
 if (!ok) { console.log('仕様書の中央値から1mを超えてずれています'); process.exit(1); }
