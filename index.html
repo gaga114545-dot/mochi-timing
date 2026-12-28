@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #hud,#title,#res{display:none}
 .play #hud,.title #title,.result #res{display:block}
 #hud{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));line-height:1;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none}
-#total{font-size:40px;letter-spacing:-.01em}#total small{font-size:20px;margin-left:3px}
+#total{transform-origin:0 60%;width:max-content;font-size:40px;letter-spacing:-.01em}#total small{font-size:20px;margin-left:3px}
 #t{font-size:24px;font-weight:600;margin-top:10px}
 #best{display:none;position:relative;width:88px;height:2px;margin-top:7px;background:rgba(246,238,224,.34)}#run{position:absolute;left:0;top:0;height:2px;width:0;background:#f6eee0}
 #check{position:absolute;left:10px;bottom:calc(6px + env(safe-area-inset-bottom));font-size:12px;line-height:1.4;pointer-events:none;text-shadow:0 1px 2px #000}
@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #shot{position:relative;width:min(100%,42vh);width:min(100%,42dvh);margin:0 auto}
 #ito{display:none;position:absolute;right:8px;bottom:8px;width:40px;height:40px;padding:5px;background:var(--kami);color:var(--ink)}#ito.saved,#ito.cut{display:block}#ito .c,#ito.cut .s{display:none}#ito.cut .c{display:inline}
 #gap{margin:9px 0 0;font-size:19px;font-weight:700;line-height:24px}#gap:empty{display:none}
-#rtotal{margin:8px 0 0;font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#rtotal small{font-size:26px;margin-left:3px}
+#rtotal{transform-origin:50% 60%;margin:8px 0 0;font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#rtotal small{font-size:26px;margin-left:3px}
 #diff{margin:6px 0 0;font-size:15px;font-weight:600;line-height:20px}#diff:empty{display:none}
 #rname{margin:9px 0 0;text-wrap:balance;word-break:auto-phrase;font-size:20px;font-weight:700;line-height:1.35}
 button{font:inherit;border:0;border-radius:3px;cursor:pointer;touch-action:manipulation}
@@ -4104,7 +4104,7 @@ function pose(w){
  turn=w.turn; under=w.hand>.5?(w.hand-.5)*2:0; piv.rotation.z=-w.ang; piv.updateMatrixWorld(true); kine.localToWorld(v.set(0,-.6,0));
  const st=w.stage,k=w.k,press=w.press,squash=w.dent,sig=[turn,press,squash,under].map(x=>x.toFixed(3)).join();
  if(sig!==last){last=sig;const P=mg.attributes.position;let q=0;for(let i=0;i<=NR;i++){const r=i/NR;for(let j=0;j<=NA;j++){const a=j/NA*6.28318,R0=.728*(1+.012*Math.sin(a*3+2)+.010*Math.sin(a*5)),x=Math.cos(a)*r*R0,z=Math.sin(a)*r*R0;P.setXYZ(q++,x,moundY(x,z,squash,press),z);}}P.needsUpdate=true;mg.computeVertexNormals();}
- const top=st===1?[v.x*.25,.16+.56*k,v.z*.3]:w.free?[v.x*k,mix(.12,v.y+.02,k),v.z*k]:[v.x,v.y+.02,v.z];
+ const top=st===1?[v.x*.25,.16+.56*k*(w.tall||1),v.z*.3]:w.free?[v.x*k,mix(.12,v.y+.02,k),v.z*k]:[v.x,v.y+.02,v.z];
  const H=Math.max(.05,top[1]-.02),neck=[0,.17,.075,.105][st],br=[0,.40,.42,.50][st],tr=[0,.11,.15,.15][st];
  pull.visible=k>.02&&top[1]>.24;
  if(pull.visible){const path=s=>{const y=mix(-.02,top[1],s),b=ss(0,1,s);return[top[0]*b+(st>1?.02*Math.sin(s*5):0),y,top[2]*b];};
@@ -4114,8 +4114,8 @@ function pose(w){
  const many=st===2?5:7;
  threads.forEach((m,i)=>{
   if(i===7){ // 救済の糸：太めの1本だけが杵と餅をつないで残る
-   m.visible=w.thread>.01&&v.y>.3;if(!m.visible)return;const x0=.03,z0=.05,y0=moundY(x0,z0,squash,press)-.02,g=w.thread;
-   setTube(m,18,6,s=>{const sag=Math.sin(s*3.14)*.10*g;return[mix(x0,v.x,s)-sag,mix(y0,v.y+.02,s)-sag*.5,mix(z0,v.z,s)+sag*.4];},s=>{const r=.021*(1+4.5*Math.pow(1-s,9)+3.2*Math.pow(s,9));return[r,r];});return;}
+   m.visible=w.thread>.01&&v.y>.7;if(!m.visible)return;const x0=.03,z0=.05,y0=moundY(x0,z0,squash,press)-.02,g=w.thread;
+   setTube(m,18,6,s=>{const sag=Math.sin(s*3.14)*.12*g*(1-(w.taut||0));return[mix(x0,v.x,s)-sag,mix(y0,v.y+.02,s)-sag*.5,mix(z0,v.z,s)+sag*.4];},s=>{const r=(.021+.006*(w.taut||0))*(1+4.5*Math.pow(1-s,9)+3.2*Math.pow(s,9));return[r,r];});return;}
   m.visible=st>=2&&!w.free&&k>.6&&i<many-(quality>1?2:0);if(!m.visible)return;const a=i*2.4+.5,r0=.17+.07*(i%3),r1=.15,x0=Math.cos(a)*r0,z0=Math.sin(a)*r0,broken=i%3===2,y0=moundY(x0,z0,squash,press)-.01,x1=top[0]+Math.cos(a)*r1,z1=top[2]+Math.sin(a)*r1,y1=top[1]+.03;
   setTube(m,18,6,s=>{const u=broken?s*.55:s,sag=Math.sin(u*3.14)*(.05+.04*(i%2));return[mix(x0,x1,u)-Math.cos(a)*sag,mix(y0,y1,u)-(broken?.05*s:0),mix(z0,z1,u)-Math.sin(a)*sag];},s=>{const r=(.0075+.004*(i%3))*(1+4.5*Math.pow(1-s,8)+(broken?0:3.5*Math.pow(s,8)))*(broken&&s>.95?.4:1);return[r,r];});});
  const e=w.hand;handG.visible=e>.01;handG.position.set(mix(-2.0,-.36,e),mix(.75,.285-press*.05,e),mix(.62,.20,e));handG.rotation.set(-.10+.10*press,-.10,mix(.22,-.16,e));handG.scale.setScalar(1.06);
@@ -4127,7 +4127,7 @@ const RED=new T.Color("#ffc2b4");
 let quality=0,W=1,H=1;
 function resize(w,h){W=w;H=h;R.setPixelRatio(Math.min(window.devicePixelRatio||1,[2,1.5,1.25,1][quality]));R.setSize(w,h,false);const a=w/h,d=7.6;cam.aspect=a;cam.fov=a>.75?30:Math.min(46,Math.max(33,2*Math.atan(1.2/(d*a))*57.2958));cam.position.set(0,3.75,6.9);cam.lookAt(0,.62,0);cam.updateProjectionMatrix();}
 return {name:"3d",dom:cv,resize,parts:{T,R,scene,cam,usu,mound,pull,threads,kine,piv,handG,skin,key},
- render(w){pose(w);R.render(scene,cam);},
+ render(w){pose(w);cam.position.y=3.75+(w.kick||0);R.render(scene,cam);},
  get level(){return quality;},
  lower(){if(quality>=3)return false;quality++;if(quality===2){key.shadow.mapSize.set(512,512);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null;}}resize(W,H);return true;},
  dispose(){try{R.dispose();}catch(e){}}};
@@ -4149,14 +4149,14 @@ function make2D(cv) {
   function render(w) {
     var s = k * pr, p = table(M.kine, w.ang), b = M.mochi, x, y;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#4a3728"; g.fillRect(0, 0, cv.width, cv.height);
-    g.setTransform(s, 0, 0, s, cv.width / 2 - M.size / 2 * s, cv.height / 2 - M.size / 2 * s);
+    g.setTransform(s, 0, 0, s, cv.width / 2 - M.size / 2 * s, cv.height / 2 - M.size / 2 * s + (w.kick || 0) * 142 * s);
     if (im.bg.complete && im.bg.naturalWidth) g.drawImage(im.bg, 0, 0, M.size, M.size);
     var tx = p[4], ty = p[5], hx = mix(M.hand0[0], M.hand1[0], w.hand), hy = mix(M.hand0[1], M.hand1[1], w.hand) + w.press * 6;
     if (w.dent > .02 && w.k <= .03) { g.fillStyle = "rgba(120,104,84," + .35 * w.dent + ")"; g.beginPath(); g.ellipse(b[0], b[1] + 12, 48, 17, 0, 0, 7); g.fill(); }
     // 餅の伸び
     if (w.k > .03) {
       var st = w.stage, X, Y, n = 26, pts = [], i, u, r, foot = [0, 62, 70, 96][st], neck = [0, 27, 11, 17][st];
-      if (st === 1) { X = b[0]; Y = b[1] - 118 * w.k; } else if (w.free) { X = mix(b[0], tx, w.k); Y = mix(b[1], ty, w.k); } else { X = tx; Y = ty; }
+      if (st === 1) { X = b[0]; Y = b[1] - 118 * w.k * (w.tall || 1); } else if (w.free) { X = mix(b[0], tx, w.k); Y = mix(b[1], ty, w.k); } else { X = tx; Y = ty; }
       if (Y < b[1] - 12) {
         for (i = 0; i <= n; i++) { u = i / n; r = neck + (foot - neck) * Math.pow(1 - u, st === 1 ? 2.2 : 5); if (st === 1) r *= Math.sqrt(1 - Math.pow(u, 5)); else if (w.free) r *= Math.sqrt(1 - Math.pow(u, 7)); else r += 9 * Math.pow(u, 8);
           pts.push([mix(b[0], X, u * u * (3 - 2 * u)), mix(b[1] + 12, Y, u), Math.max(.3, r)]); }
@@ -4164,7 +4164,7 @@ function make2D(cv) {
         if (st > 1 && !w.free) for (i = 0; i < (st === 2 ? 4 : 6); i++) { var a = [-1.5, 1.4, -.9, 1.9, -2.1, .8][i], o = b[0] + a * 30; line(o, b[1] + 4, X + a * 11, Y, 2 + i % 3, a * 5, i % 2 ? "#ded6c6" : "#ece6d8"); }
       }
     }
-    if (w.thread > .01) line(b[0] + 6, b[1], tx, ty, 6.5, 22 * w.thread, "#ebe4d6");
+    if (w.thread > .01 && ty < b[1] - 90) line(b[0] + 6, b[1], tx, ty, 6.5 + 2 * (w.taut || 0), 26 * w.thread * (1 - (w.taut || 0)), "#ebe4d6");
     function hand() { if (w.hand < .01) return; var q = w.red > .3 ? im.red : w.dark > .3 ? im.dark : im.hand; if (q.complete && q.naturalWidth) g.drawImage(q, M.handBox[0] + hx - M.hand1[0], M.handBox[1] + hy - M.hand1[1], M.handBox[2], M.handBox[3]); }
     function kine() { if (!im.kine.complete || !im.kine.naturalWidth) return; g.save(); if (w.dent > .3) { g.beginPath(); g.rect(0, -M.size, M.size, M.size + b[1] + 12); g.ellipse(b[0], b[1] + 12, 40, 9, 0, 0, 7); g.clip(); } g.translate(p[1], p[2]); g.rotate(p[3]); g.drawImage(im.kine, M.kineBox[0] - M.kineRef[0], M.kineBox[1] - M.kineRef[1], M.kineBox[2], M.kineBox[3]); g.restore(); }
     if (w.hurt) { hand(); kine(); } else { kine(); hand(); }
@@ -4185,7 +4185,9 @@ function make2D(cv) {
   function mix(a, b, t) { return a + (b - a) * t; }
   function cl(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function ss(a, b, x) { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }
-  var C = Rule.C, REST = .40, PEAK = [0, .24, .48, .94], IMPACT = .05;
+  var CALM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; // 端末で「視差効果を減らす」にしている人には、揺れと数字の拡大を出さない
+  function peak(stage, n) { return stage === 1 ? .19 + .012 * (n - 1) : stage === 2 ? .44 + .02 * (n - 9) : Math.min(1, .82 + .02 * (n - 17)); } // 持ち上げる高さ：1打ごとに少しずつ、段階の変わり目で大きく
+  var C = Rule.C, REST = .40, PEAK = [0, .24, .48, .94], IMPACT = .05, IDLE = .31; // IDLE：手は抜けている間も、画面の端で構えて見えている
   var gfx = null, mode = "load", G = null, T0 = 0, V = null, W = 1, H = 1, shotFail = null, shotBest = null, bestAdd = 0, resultAt = 0, still = false, shown = { m: "", t: "" };
   function secs(now) { return (now - T0) / 1000; }
   // 自己ベスト：この端末の中だけに置く。使えない端末では、開いている間だけ覚える
@@ -4200,14 +4202,15 @@ function make2D(cv) {
     if (a && a.last && t > a.t + .1) t = vt = a.t + .1;             // 事故終了：当たった絵のまま止まる
     if (a) { var c0 = a.t + IMPACT, c1 = c0 + a.stop; if (t > c0 && t < c1) vt = c0; else if (t >= c1 && t < c1 + .08) vt = mix(c0, t, (t - c1) / .08); } // 絵だけ止める
     // 手
-    var E = c.enter, X = c.end, inn = ss(E - .22, E, vt);
-    p = Math.min(inn, 1 - ss(X - .10, X + .08, vt));
-    if (V.prevEnd > 0) p = Math.max(p, 1 - ss(V.prevEnd - .10, V.prevEnd + .08, vt));
+    var E = c.enter, X = c.end, inn = mix(IDLE, 1, Math.pow(cl((vt - E + .28) / .28), 2.2)); // 0.28秒前から動き出す。縁の上に来たころが「ぎりぎり」
+    function leave(x) { return mix(1, IDLE, ss(x - .05, x + .09, vt)); } // 抜ける直前まで餅の上にいる
+    p = Math.min(inn, leave(X));
+    if (V.prevEnd > 0) p = Math.max(p, leave(V.prevEnd));
     q = cl((vt - E) / (X - .10 - E));
     w.press = c.hold ? 1.25 * ss(0, .22, q) * (1 - ss(.94, 1, q)) : Math.sin(q * 3.1416);
     w.dark = c.hold ? ss(E - .04, E + .06, vt) * (1 - ss(X, X + .08, vt)) : 0;
     if (a && a.idx === c.idx && a.kind === "hit") {
-      if (a.fin) { p = a.p0 * (1 - ss(a.t, a.t + .22, vt)); w.press = 0; }
+      if (a.fin) { p = mix(a.p0, IDLE, ss(a.t, a.t + .22, vt)); w.press = 0; }
       else if (a.just) { u = a.t + .26; if (vt < u) { p = mix(a.p0, Math.min(a.p0, .40), ss(a.t, a.t + .07, vt)); w.press = 0; } else p = Math.min(p, mix(Math.min(a.p0, .40), 1, ss(u, u + .16, vt))); }
     }
     w.hand = p; w.turn = V.turn + (vt > E ? .8 * ss(.1, .9, q) : 0);
@@ -4216,39 +4219,45 @@ function make2D(cv) {
       var d = t - a.t, rise = IMPACT + a.stop;
       w.stage = a.stage;
       if (a.kind === "hit") {
-        if (a.just && d > IMPACT) w.splash = d - IMPACT - Math.min(a.stop, Math.max(0, d - IMPACT));
-        if (a.just && d <= rise) w.splash = -1;
+        if ((a.just || a.up) && d > IMPACT) w.splash = d - IMPACT - Math.min(a.stop, Math.max(0, d - IMPACT));
+        if ((a.just || a.up) && d <= rise) w.splash = -1;
         if (d < IMPACT) { u = d / IMPACT; w.ang = a.l0 * (1 - u * u); w.k = a.k0 * (1 - u); w.free = a.f0; w.dent = 0; }
         else if (d < rise) { w.ang = 0; w.dent = a.just ? 1.35 : 1; }
         else {
-          var up = a.fin ? .55 : .12, b = d - rise, e = 1 - Math.pow(1 - cl(b / up), 3), pk = PEAK[a.stage];
-          if (t < a.rel) { w.ang = pk * e; w.k = e * (1 + .014 * Math.sin(b * 34) * Math.exp(-b * 7)); w.dent = (1 - ss(0, .5, b / up)) * (a.just ? 1.35 : 1); }
-          else { u = (t - a.rel) / .14; w.free = true; w.k = u < 1 ? 1 - u * u : 0; w.ang = mix(pk, REST, ss(0, .24, t - a.rel)); }
+          var up = a.fin ? .55 : .12, b = d - rise, e = 1 - Math.pow(1 - cl(b / up), 3), pk = a.peak;
+          w.tall = a.stage === 1 ? a.peak / .24 : 1;
+          if (t < a.rel) { w.ang = pk * e; w.k = e * (1 + (.02 + .012 * a.stage) * Math.sin(b * 30) * Math.exp(-b * 6)); w.dent = (1 - ss(0, .5, b / up)) * (a.just ? 1.35 : 1); }
+          else { u = (t - a.rel) / .14; w.free = true; w.k = u < 1 ? 1 - u * u : 0; w.ang = mix(pk, REST, ss(0, .24, t - a.rel)); if (u >= 1) w.dent = -(.16 + .10 * a.stage) * Math.sin((u - 1) * 4.2) * Math.exp(-(u - 1) * 1.1); } // 戻った餅がぷるんと揺れる
         }
       } else {
         w.stage = 1; w.hurt = d > IMPACT - .02 && d < .30; w.red = d < IMPACT ? 0 : 1 - ss(.75, 1.2, d);
         w.ang = d < IMPACT ? mix(a.l0, .105, Math.pow(d / IMPACT, 2)) : d < .30 ? .105 : mix(.105, REST, ss(.30, .60, d));
         w.hand = d < .30 ? Math.max(.96, w.hand) : 1 - ss(.30, .46, d); w.press = d < .30 ? .5 : 0;
-        if (d > .5) { w.hand = Math.max(0, t >= s.stunUntil ? p : 0); }
+        if (d > .5) { w.hand = t >= s.stunUntil ? p : IDLE * ss(.62, .88, d); }
       }
     }
-    if (V.from && t < 0) { u = ss(-.65, -.25, t); w.hand = mix(V.from.hand, 0, u); w.k = V.from.k * (1 - u); w.stage = V.from.stage; w.free = true; w.ang = mix(V.from.ang, REST, u); w.dent = V.from.dent * (1 - u); w.dark = 0; }
+    if (a && !CALM && t > a.t + IMPACT) { u = t - a.t - IMPACT; w.kick = a.kick * Math.exp(-u * 13) * Math.cos(u * 46); } // 臼ごと、ずしんと沈む
+    w.taut = V.thread ? ss(E - C.just - .03, E - C.just + .02, vt) * (1 - ss(E + C.grace, E + C.grace + .05, vt)) : 0; // 糸は、救済できる間だけぴんと張る
+    if (V.from && t < 0) { u = ss(-.65, -.25, t); w.hand = mix(V.from.hand, IDLE, u); w.k = V.from.k * (1 - u); w.stage = V.from.stage; w.free = true; w.ang = mix(V.from.ang, REST, u); w.dent = V.from.dent * (1 - u); w.dark = 0; }
     return w;
   }
   function track(t) { // 周期の切り替わりを拾う
     var c = G.s.cyc;
     if (c.idx === V.idx) return;
     if (V.idx >= 0 && c.idx > V.idx) { var failed = V.act && V.act.kind === "fail" && V.act.idx === V.idx; V.prevEnd = failed ? -9 : c.t; V.turn += .8; }
-    V.idx = c.idx; if (mode === "play") Sound.beat(c, t);
+    V.idx = c.idx; if (mode === "play") Sound.beat(c, t, Rule.stageOf(G.s.combo));
   }
   function act(q, t) {
     var c = G.s.cyc, now = viewAt(t), hit = q.kind === "hit";
     var a = { kind: q.kind, t: q.t, idx: c.idx, just: q.just, fin: q.fin, last: q.last, stage: hit ? q.stage : 1, l0: now.ang, k0: now.k, f0: now.free, p0: now.hand, stop: !hit || q.rescue ? .12 : q.just ? .08 : .04 };
-    a.rel = q.fin ? 1e9 : Math.max(q.t + IMPACT + a.stop + .20, q.just ? 0 : c.enter - .22);
+    var up = hit && (q.combo === C.stage2 + 1 || q.combo === C.stage3 + 1); // 段階が上がった一打
+    a.up = up; if (up) a.stop = q.stage === 3 ? .14 : .11; a.peak = hit ? peak(q.stage, q.combo) + (q.fin ? .10 : 0) : 0;
+    a.kick = hit ? [0, .014, .026, .042][q.stage] * (q.just ? 1.5 : 1) * (up || q.fin ? 1.6 : 1) : .034;
+    a.rel = q.fin ? 1e9 : Math.max(q.t + IMPACT + a.stop + (a.stage === 3 ? .36 : .30), q.just ? 0 : c.enter - .26);
     V.act = a;
     if (hit) { V.m0 = q.total - q.add; V.m1 = q.total; if (q.rescue) V.thread = 0; }
     if (mode !== "play") return;
-    if (hit) { Sound.hit(q); if (q.rescue) buzz([25, 40, 25]); if (q.add >= bestAdd) { bestAdd = q.add; shotBest = viewAt(q.t + IMPACT + a.stop + (q.fin ? .5 : .13)); shotBest.thread = 0; } }
+    if (hit) { Sound.hit(q, a.up); buzz(q.fin ? [30, 40, 90] : q.rescue || a.up ? [22, 35, 45] : q.just ? 28 : [0, 10, 15, 22][q.stage]); if (q.add >= bestAdd) { bestAdd = q.add; shotBest = viewAt(q.t + IMPACT + a.stop + (q.fin ? .5 : .13)); shotBest.thread = 0; } }
     else { Sound.fail(q.last); shotFail = viewAt(q.t + .1); if (q.thread) V.thread = 1; buzz(60); }
   }
   function buzz(p) { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} } // Androidだけ
@@ -4278,20 +4287,29 @@ function make2D(cv) {
       wake: wake, hush: hush, get mute() { return mute; },
       toggle: function () { mute = !mute; try { localStorage.setItem("mochi-mute", mute ? "1" : "0"); } catch (e) {} wake(); if (out) out.gain.value = mute ? 0 : .72; },
       // 伴奏：手が餅を返す「ぺた」と、手が抜ける合図の小さな木の音
-      beat: function (c, t) {
-        if (!on()) return; hush(); var z = ac.currentTime - t, a = Math.max(ac.currentTime, z + c.enter), b = Math.max(ac.currentTime, z + c.end);
+      beat: function (c, t, stage) {
+        if (!on()) return; queue = []; var z = ac.currentTime - t, a = Math.max(ac.currentTime, z + c.enter), b = Math.max(ac.currentTime, z + c.end);
         queue.push(noise("bandpass", 900, 420, 1.1, a, .09, .30), tone("sine", 210, 120, a, .07, .16)); if (!c.fin) { queue.push(tone("triangle", 620, 520, b - .01, .045, .13)); }
+        // 続くほど太鼓が重なる。失敗すると消える
+        var s0 = Math.max(ac.currentTime, z + c.t), half = (c.enter - c.t) / 2;
+        if (stage >= 2) queue.push(tone("sine", 118, 62, s0, .16, .26));
+        if (stage >= 3) queue.push(tone("sine", 150, 84, s0 + half, .11, .17), noise("bandpass", 1900, 1500, 2, s0 + half, .03, .09));
       },
-      hit: function (q) {
-        if (!on()) return; var t = ac.currentTime, p = [0, 1, 1.19, 1.5][q.stage];
-        tone("sine", 190 * p, 74 * p, t, .20, .95); noise("lowpass", 1500 * p, 260, .7, t, .075, .55); noise("bandpass", 520 * p, 1300 * p, 2.2, t + .07, .13, .10, .03);
+      hit: function (q, up) {
+        if (!on()) return; var t = ac.currentTime, p = [0, 1, 1.19, 1.5][q.stage] * (1 + .011 * (q.combo - [0, 1, 9, 17][q.stage])), i, n; // 3段階で大きく、その中でも1打ごとに少しずつ高く
+        tone("sine", 190 * p, 74 * p, t, [0, .17, .24, .32][q.stage], [0, .56, .76, .95][q.stage]); if (q.stage > 1) tone("sine", 96, 44, t, .30, [0, 0, .28, .50][q.stage]); noise("lowpass", 1500 * p, 260, .7, t, .075, [0, .38, .48, .58][q.stage]); // 続くほど重く、長く響く noise("bandpass", 520 * p, 1300 * p, 2.2, t + .07, .13, .10, .03);
+        tone("triangle", 250 * p, 250 * p * [0, 1.35, 1.7, 2.3][q.stage], t + .09, [0, .13, .20, .32][q.stage], [0, .10, .15, .20][q.stage], .03); // 餅が「みょん」と伸びる
+        n = Math.min(10, Math.round(q.add * 3)); if (q.add >= .6) for (i = 0; i < n; i++) wood(t + .10 + i * .030, 1250 + i * 95, .07 + .008 * i); // 数字が駆け上がる、そろばんのような音
+        if (up) { tone("sine", 132, 50, t, .34, .55); tone("sine", 176, 70, t + .11, .24, .34); }
         if (q.just) wood(t + .02, 1050, .30);
+        if (q.just && !q.fin) { queue.slice(0, 2).forEach(function (n) { try { n.stop(); } catch (e) {} }); queue.push(noise("bandpass", 900, 420, 1.1, t + .42, .09, .30), tone("sine", 210, 120, t + .42, .07, .16)); } // 手は縁で待ってから入るので、「ぺた」も遅らせる
         if (q.rescue) { wood(t + .02, 1050, .34); wood(t + .12, 1320, .34); }
         if (q.stage === 3) noise("bandpass", 380, 1500, 3, t + .09, .30, .13, .06);
         if (q.fin) { hush(); tone("sine", 98 * p, 96 * p, t + .10, 1.5, .42, .05); tone("sine", 196 * p, 194 * p, t + .10, 1.1, .12, .05); }
       },
       fail: function (last) { hush(); if (!on()) return; var t = ac.currentTime; tone("sine", 120, 58, t, .13, .8); noise("lowpass", 420, 140, .7, t, .09, .6); // このあと0.9秒は無音
         if (!last) { noise("bandpass", 2600, 1500, 1.4, t + C.stun, .07, .55, .012); tone("triangle", 1500, 1180, t + C.stun, .035, .38); } }, // 硬直明け：乾いた空振り。ここから打てる
+      count: function (big) { if (!on()) return; var t = ac.currentTime, i; for (i = 0; i < 12; i++) wood(t + i * i * .0036, 900 + i * 60, .10); tone("sine", 150, 62, t + .52, .22, .5); if (big) { wood(t + .62, 1050, .3); wood(t + .74, 1400, .34); } }, // 結果の数字
       pass: function () { if (on()) wood(ac.currentTime + .10, 1500, .22); },
       get lag() { return ac ? Math.round(((ac.baseLatency || 0) + (ac.outputLatency || 0)) * 1000) : null; },
       start: function () { if (on()) { var t = ac.currentTime; wood(t + .05, 980, .3); wood(t + .35, 980, .3); } }
@@ -4304,12 +4322,13 @@ function make2D(cv) {
     app.className = "play"; Sound.start(); if (document.activeElement) document.activeElement.blur();
   }
   function demo(now) { G = Rule.create(function () { return .5; }); V = newView(null); T0 = now; mode = "title"; still = false; app.className = "title"; }
+  var lastPress = -9999;
   function press(e) {
     if (e.target && e.target.closest && e.target.closest("button")) return;
     Sound.wake(); if (e.cancelable && e.type !== "keydown") e.preventDefault();
-    var now = performance.now(), ts = e.timeStamp; if (!(ts > 0 && ts <= now && now - ts < 250)) ts = now; // 触れた瞬間の時刻
+    var now = performance.now(), ts = e.timeStamp, gapTap = now - lastPress; lastPress = now; if (!(ts > 0 && ts <= now && now - ts < 250)) ts = now; // 触れた瞬間の時刻
     if (mode === "title") return begin(now);
-    if (mode === "result") { if (now - resultAt >= 600) begin(now); return; }
+    if (mode === "result") { if (now - resultAt >= (gapTap >= 400 ? 600 : 1800)) begin(now); return; } // 連打したままの人が、結果を見る前に次へ進まないように
     if (mode !== "play") return;
     var t = secs(ts), q = G.tap(t); if (q) { track(t); act(q, t); }
   }
@@ -4328,7 +4347,7 @@ function make2D(cv) {
     g.drawImage(src, (W - side) / 2 * kx, Math.max(0, H * (fail ? .80 : .74) - side) * kx, side * kx, side * kx, 0, 0, ph.width, ph.height);
     ph.setAttribute("aria-label", fail ? "最後の失敗の場面" : "一番伸びた場面");
     $("rm").textContent = r.m; $("rname").textContent = r.name; $("gap").textContent = r.gap; $("diff").textContent = r.diff; $("ito").setAttribute("class", r.thread); $("ito").setAttribute("aria-label", r.thread === "saved" ? "糸で救済" : r.thread ? "糸が残ったまま終了" : ""); if (r.isBest) keepBest(+r.m); $("send").textContent = "送る"; paintMute();
-    gfx.render(lastW); app.className = "result"; mode = "result"; resultAt = now; still = true;
+    gfx.render(lastW); app.className = "result"; mode = "result"; resultAt = now; still = true; if (+r.m > 0) { Sound.count(r.isBest && r.diff); $("rm").textContent = "0.0"; } wakeLoop();
   }
   var lastResult = null, lastW = null;
   $("send").addEventListener("click", function () {
@@ -4348,7 +4367,8 @@ function make2D(cv) {
   /* ---- 毎フレーム ---- */
   var speed = { n: 0, sum: 0, prev: 0, slow: 0 }, looping = false;
   function hud(t) {
-    var a = V.act, m = V.m1; if (a && a.kind === "hit") m = mix(V.m0, V.m1, cl((t - a.t - IMPACT) / .12));
+    var a = V.act, m = V.m1, z = 1; if (a && a.kind === "hit") { var add = V.m1 - V.m0, e = cl((t - a.t - IMPACT) / (.14 + .10 * Math.min(add, 3))); m = mix(V.m0, V.m1, 1 - Math.pow(1 - e, 3)); z = 1 + (.05 + .075 * Math.min(add, 3.6)) * Math.pow(1 - cl((t - a.t - IMPACT) / .30), 2) * (t > a.t + IMPACT ? 1 : 0); }
+    if (!CALM && z !== shown.z) { shown.z = z; $("total").style.transform = z === 1 ? "" : "scale(" + z.toFixed(3) + ")"; } // 伸びた長さのぶんだけ、数字がはずむ
     var x = m.toFixed(1), y = String(Math.max(0, Math.min(30, Math.ceil(C.time - t))));
     if (x !== shown.m) line(+x); if (x !== shown.m) $("m").textContent = shown.m = x; if (y !== shown.t) $("t").textContent = shown.t = y;
   }
@@ -4359,6 +4379,7 @@ function make2D(cv) {
   }
   function frame(now) {
     looping = false; if (document.hidden || mode === "load" || mode === "away") return;
+    if (mode === "result") { var c = cl((now - resultAt) / 520); $("rm").textContent = c < 1 ? (lastResult.m * (1 - Math.pow(1 - c, 2))).toFixed(1) : lastResult.m; $("rtotal").style.transform = CALM || c < 1 ? "" : "scale(" + (1 + .14 * Math.pow(1 - cl((now - resultAt - 520) / 200), 2)).toFixed(3) + ")"; if (now - resultAt < 740) wakeLoop(); return; }
     if (!still) {
       var t = secs(now), s;
       if (t >= 0) { G.advance(t); track(t); }
